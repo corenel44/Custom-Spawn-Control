@@ -22,10 +22,14 @@ A lightweight, clean, and multiplayer-friendly **tModLoader (1.4.4+)** mod that 
 2. Drag the **Rate** or **Max** slider between `x0` and `x100`.
 3. Click **Reset (x1)** to return to vanilla spawn rates.
 
-## Installation
+### Option 1: Steam Workshop (Recommended)
+1. Subscribe to **CSC** on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859090846) (or search for **Custom Spawn Control** in tModLoader).
+2. Enable it in **Manage Mods** and select your multiplier in the inventory.
 
-- Download directly from the **Steam Workshop** (search for *Custom Spawn Control* in tModLoader), or
-- Clone this repository into your `tModLoader/ModSources/customspawn/` folder and build it in-game via **Workshop -> Develop Mods**.
+### Option 2: Manual (GitHub Releases)
+1. Download the `.tmod` file from [Releases](https://github.com/corenel44/Custom-Spawn-Control/releases).
+2. Place it in `Terraria\tModLoader\Mods` (by default: `C:\Users\<Username>\Documents\My Games\Terraria\tModLoader\Mods`).
+3. Enable **CSC** in **Manage Mods** and select your multiplier in the inventory.
 
 ## Related Mods
 

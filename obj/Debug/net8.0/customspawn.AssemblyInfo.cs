@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("customspawn")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cc4f0769d08b7ba9615deff05c35dcbd9404f110")]
 [assembly: System.Reflection.AssemblyProductAttribute("customspawn")]
 [assembly: System.Reflection.AssemblyTitleAttribute("customspawn")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

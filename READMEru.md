@@ -24,8 +24,14 @@
 
 ## Установка
 
-- Скачайте напрямую из **Steam Workshop** (в поиске tModLoader введите *Custom Spawn Control*), или
-- Склонируйте этот репозиторий в папку `tModLoader/ModSources/customspawn/` и соберите мод в игре через **Мастерская -> Разработка модов**.
+### Способ 1: Steam Workshop (Рекомендуемый)
+1. Подпишись на **CSC** в [Мастерской Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3859090846) (или найди **Custom Spawn Control** через поиск внутри tModLoader).
+2. Включи мод в списке модов и выбери множитель в инвентаре.
+
+### Способ 2: Вручную (GitHub Releases)
+1. Скачай готовый `.tmod` из [Releases](https://github.com/corenel44/Overpressure/releases).
+2. Положи в `Terraria\tModLoader\Mods` (стандартно находится по пути `C:\Users\<Username>\Documents\My Games\Terraria\tModLoader\Mods`).
+3. Включи **CSC** в списке модов и выбери множитель в инвентаре.
 
 ## Другие моды автора
 
