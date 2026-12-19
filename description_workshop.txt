@@ -15,7 +15,6 @@ A lightweight, clean, and multiplayer-friendly tModLoader mod that gives you ful
 [olist]
 [*] Open your inventory.
 [*] Drag the [b]Rate[/b] or [b]Max[/b] slider between [b]x0[/b] and [b]x100[/b].
-[*] Or click the value box on the right, type your custom number (e.g. [b]500[/b] or [b]0.5[/b]), and press [b]Enter[/b].
 [*] Click [b]Reset (x1)[/b] to restore default vanilla spawning.
 [/olist]
 
