@@ -46,7 +46,6 @@ namespace customspawn
             }
             else if (SpawnSliderRow.AnyEditing)
             {
-                // Если закрыли инвентарь во время ввода — снимаем фокус
                 SpawnSliderRow.ClearAllFocus();
             }
         }
@@ -75,10 +74,19 @@ namespace customspawn
     public class SpawnControlUIState : UIState
     {
         private UIPanel _panel;
+        private UIText _headerTitle;
+        private UIElement _toggleButton;
+
+        private UIElement _content;
         private SpawnSliderRow _rateRow;
         private SpawnSliderRow _maxRow;
-        private UIPanel _resetButton;
-        private UIText _resetText;
+        private readonly List<(UIPanel panel, UIText text, float value, Color accent)> _presetButtons = new();
+
+        private bool _isCollapsed;
+        private float _animProgress = 1f; // 1 = полностью открыто, 0 = свёрнуто
+
+        private const float ExpandedHeight = 148f;
+        private const float CollapsedHeight = 36f;
 
         public override void OnInitialize()
         {
@@ -87,10 +95,39 @@ namespace customspawn
             _panel.Left.Set(20f, 0f);
             _panel.Top.Set(270f, 0f);
             _panel.Width.Set(286f, 0f);
-            _panel.Height.Set(118f, 0f);
-            // Мягкая ванильная палитра
+            _panel.Height.Set(ExpandedHeight, 0f);
+            _panel.OverflowHidden = true;
             _panel.BackgroundColor = new Color(33, 43, 79, 225);
             _panel.BorderColor = new Color(18, 22, 42, 240);
+
+            // Шапка (всегда видна)
+            _headerTitle = new UIText("Spawn Control", 0.78f);
+            _headerTitle.Left.Set(2f, 0f);
+            _headerTitle.Top.Set(1f, 0f);
+            _panel.Append(_headerTitle);
+
+            // Кнопка сворачивания — чистый пиксельный шеврон
+            _toggleButton = new UIElement();
+            _toggleButton.Width.Set(22f, 0f);
+            _toggleButton.Height.Set(22f, 0f);
+            _toggleButton.HAlign = 1f;
+            _toggleButton.Top.Set(-3f, 0f);
+
+            _toggleButton.OnLeftClick += (evt, element) =>
+            {
+                _isCollapsed = !_isCollapsed;
+                if (_isCollapsed) SpawnSliderRow.ClearAllFocus();
+                SoundEngine.PlaySound(SoundID.MenuTick);
+            };
+            _panel.Append(_toggleButton);
+
+            // Контейнер для всего сворачиваемого содержимого
+            _content = new UIElement();
+            _content.Left.Set(0f, 0f);
+            _content.Top.Set(24f, 0f);
+            _content.Width.Set(266f, 0f);
+            _content.Height.Set(110f, 0f);
+            _panel.Append(_content);
 
             _rateRow = new SpawnSliderRow(
                 "Rate",
@@ -98,7 +135,7 @@ namespace customspawn
                 val => SpawnControlSystem.SetValues(val, SpawnControlSystem.MaxSpawnsMultiplier)
             );
             _rateRow.Top.Set(0f, 0f);
-            _panel.Append(_rateRow);
+            _content.Append(_rateRow);
 
             _maxRow = new SpawnSliderRow(
                 "Max",
@@ -106,52 +143,127 @@ namespace customspawn
                 val => SpawnControlSystem.SetValues(SpawnControlSystem.SpawnRateMultiplier, val)
             );
             _maxRow.Top.Set(34f, 0f);
-            _panel.Append(_maxRow);
+            _content.Append(_maxRow);
 
-            // Кнопка сброса до ванильных значений (x1)
-            _resetButton = new UIPanel();
-            _resetButton.SetPadding(0);
-            _resetButton.Width.Set(110f, 0f);
-            _resetButton.Height.Set(24f, 0f);
-            _resetButton.HAlign = 0.5f;
-            _resetButton.Top.Set(72f, 0f);
-            _resetButton.BackgroundColor = new Color(49, 64, 112, 230);
-            _resetButton.BorderColor = new Color(25, 32, 60, 240);
-
-            _resetText = new UIText("Reset (x1)", 0.78f);
-            _resetText.HAlign = 0.5f;
-            _resetText.VAlign = 0.5f;
-            _resetButton.Append(_resetText);
-
-            _resetButton.OnLeftClick += (evt, element) =>
+            // Ряд из 4 системных пресетов: x0, x1, x10, x100
+            (string label, float value, Color accent)[] presets =
             {
-                SpawnSliderRow.ClearAllFocus();
-                SpawnControlSystem.SetValues(1f, 1f);
-                SoundEngine.PlaySound(SoundID.MenuTick);
+                ("x0", 0f, new Color(110, 185, 255)),
+                ("x1", 1f, new Color(74, 156, 245)),
+                ("x10", 10f, new Color(245, 200, 70)),
+                ("x100", 100f, new Color(245, 78, 86))
             };
 
-            _resetButton.OnMouseOver += (evt, element) =>
+            float btnW = 60f;
+            float gap = 8f;
+            for (int i = 0; i < presets.Length; i++)
             {
-                _resetButton.BackgroundColor = new Color(70, 92, 155, 245);
-                SoundEngine.PlaySound(SoundID.MenuTick);
-            };
+                var p = presets[i];
+                UIPanel btn = new();
+                btn.SetPadding(0);
+                btn.Width.Set(btnW, 0f);
+                btn.Height.Set(24f, 0f);
+                btn.Left.Set(i * (btnW + gap), 0f);
+                btn.Top.Set(74f, 0f);
+                btn.BackgroundColor = new Color(40, 52, 92, 230);
+                btn.BorderColor = new Color(20, 26, 50, 240);
 
-            _resetButton.OnMouseOut += (evt, element) =>
-            {
-                _resetButton.BackgroundColor = new Color(49, 64, 112, 230);
-            };
+                UIText txt = new(p.label, 0.78f);
+                txt.HAlign = 0.5f;
+                txt.VAlign = 0.5f;
+                btn.Append(txt);
 
-            _panel.Append(_resetButton);
+                btn.OnLeftClick += (evt, element) =>
+                {
+                    SpawnSliderRow.ClearAllFocus();
+                    SpawnControlSystem.SetValues(p.value, p.value);
+                    SoundEngine.PlaySound(SoundID.MenuTick);
+                };
+
+                _presetButtons.Add((btn, txt, p.value, p.accent));
+                _content.Append(btn);
+            }
+
             Append(_panel);
+            Recalculate();
         }
 
         public override void Update(GameTime gameTime)
         {
-            base.Update(gameTime);
-            if (_panel.ContainsPoint(Main.MouseScreen))
+            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            float target = _isCollapsed ? 0f : 1f;
+            float speed = 10f;
+
+            float prevProgress = _animProgress;
+            _animProgress = MathHelper.Lerp(_animProgress, target, Math.Clamp(dt * speed, 0f, 1f));
+            if (Math.Abs(_animProgress - target) < 0.002f)
+                _animProgress = target;
+
+            if (Math.Abs(_animProgress - prevProgress) > 0.0001f)
             {
-                Main.LocalPlayer.mouseInterface = true;
+                float eased = 1f - (1f - _animProgress) * (1f - _animProgress);
+                float currentHeight = MathHelper.Lerp(CollapsedHeight, ExpandedHeight, eased);
+                _panel.Height.Set(currentHeight, 0f);
+                Recalculate();
             }
+
+            foreach (var (panel, text, value, accent) in _presetButtons)
+            {
+                bool isActive =
+                    Math.Abs(SpawnControlSystem.SpawnRateMultiplier - value) < 0.05f &&
+                    Math.Abs(SpawnControlSystem.MaxSpawnsMultiplier - value) < 0.05f;
+                bool isHovered = !_isCollapsed && panel.ContainsPoint(Main.MouseScreen);
+
+                Color targetBg = isActive
+                    ? Color.Lerp(new Color(40, 52, 92, 240), accent, 0.45f)
+                    : (isHovered ? Color.Lerp(new Color(48, 62, 108, 240), accent, 0.25f) : new Color(36, 48, 84, 230));
+
+                Color targetBorder = isActive ? accent : (isHovered ? accent * 0.7f : new Color(20, 26, 50, 240));
+
+                panel.BackgroundColor = Color.Lerp(panel.BackgroundColor, targetBg, Math.Clamp(dt * 14f, 0f, 1f));
+                panel.BorderColor = Color.Lerp(panel.BorderColor, targetBorder, Math.Clamp(dt * 14f, 0f, 1f));
+                text.TextColor = isActive ? Color.White : Color.LightGray;
+            }
+
+            if (!_isCollapsed || _animProgress > 0.05f)
+                base.Update(gameTime);
+            else
+                _toggleButton.Update(gameTime);
+
+            if (_panel.ContainsPoint(Main.MouseScreen))
+                Main.LocalPlayer.mouseInterface = true;
+        }
+
+        public override void Draw(SpriteBatch spriteBatch)
+        {
+            base.Draw(spriteBatch);
+
+            // Рисуем кнопку сворачивания поверх _panel, чтобы её не перекрывало
+            CalculatedStyle btnDims = _toggleButton.GetDimensions();
+            bool hovered = _toggleButton.ContainsPoint(Main.MouseScreen);
+            Texture2D px = TextureAssets.MagicPixel.Value;
+
+            Rectangle bg = new((int)btnDims.X + 1, (int)btnDims.Y + 1, 20, 20);
+            Color bgCol = hovered ? new Color(72, 95, 160, 210) : new Color(40, 52, 92, 160);
+            Color borderCol = hovered ? new Color(135, 198, 255, 220) : new Color(20, 26, 50, 200);
+            spriteBatch.Draw(px, new Rectangle(bg.X - 1, bg.Y, bg.Width + 2, bg.Height), borderCol);
+            spriteBatch.Draw(px, new Rectangle(bg.X, bg.Y - 1, bg.Width, bg.Height + 2), borderCol);
+            spriteBatch.Draw(px, bg, bgCol);
+
+            // Пиксельный шеврон (вверх = открыто, вниз = свёрнуто)
+            int cx = (int)(btnDims.X + btnDims.Width / 2f);
+            int cy = (int)(btnDims.Y + btnDims.Height / 2f);
+            Color iconCol = hovered ? Color.White : new Color(205, 220, 255);
+
+            bool pointingUp = !_isCollapsed;
+            int dir = pointingUp ? 1 : -1;
+            int startY = pointingUp ? cy - 2 : cy + 2;
+
+            spriteBatch.Draw(px, new Rectangle(cx - 1, startY, 2, 2), iconCol);
+            spriteBatch.Draw(px, new Rectangle(cx - 3, startY + 2 * dir, 2, 2), iconCol);
+            spriteBatch.Draw(px, new Rectangle(cx + 1, startY + 2 * dir, 2, 2), iconCol);
+            spriteBatch.Draw(px, new Rectangle(cx - 5, startY + 4 * dir, 2, 2), iconCol);
+            spriteBatch.Draw(px, new Rectangle(cx + 3, startY + 4 * dir, 2, 2), iconCol);
         }
     }
 
@@ -247,7 +359,6 @@ namespace customspawn
                 Main.instance.HandleIME();
 
                 string newText = Main.GetInputText(_inputText);
-                // Фильтруем только цифры, точку и запятую
                 if (newText != _inputText)
                 {
                     string filtered = "";
@@ -297,10 +408,11 @@ namespace customspawn
             }
         }
 
-protected override void DrawSelf(SpriteBatch spriteBatch)
+        protected override void DrawSelf(SpriteBatch spriteBatch)
         {
             CalculatedStyle dims = GetDimensions();
             float currentValue = _getter();
+            Texture2D px = TextureAssets.MagicPixel.Value;
 
             // 1. Подпись слева
             Utils.DrawBorderStringFourWay(
@@ -315,41 +427,56 @@ protected override void DrawSelf(SpriteBatch spriteBatch)
                 0.82f
             );
 
-            // 2. Ровная тонкая полоса ползунка
-            float barX = dims.X + LabelWidth;
-            float barY = dims.Y + 11f; // строго по центру строки
-            float barHeight = 6f;
+            // Общий динамический цвет по уровню хаоса (x0-x1 -> x10-x50 -> x100+)
+            Color chaosColor = GetChaosColor(currentValue);
+
+            // 2. Скруглённая пиксельная полоса ползунка с тенью, свечением и бликом
+            int barX = (int)(dims.X + LabelWidth);
+            int barY = (int)(dims.Y + 11f);
+            int barW = (int)SliderWidth;
+            int barH = 6;
             float fillRatio = Math.Clamp(currentValue / CustomSpawnControl.SliderMax, 0f, 1f);
 
-            // Внешняя тёмная окантовка (1px)
-            Rectangle borderRect = new((int)barX - 1, (int)barY - 1, (int)SliderWidth + 2, (int)barHeight + 2);
-            spriteBatch.Draw(TextureAssets.MagicPixel.Value, borderRect, new Color(10, 14, 28, 255));
+            DrawRoundedRect(spriteBatch, new Rectangle(barX, barY + 2, barW, barH), Color.Black * 0.35f);
+            DrawRoundedRect(spriteBatch, new Rectangle(barX - 1, barY - 1, barW + 2, barH + 2), new Color(10, 14, 28, 255));
+            DrawRoundedRect(spriteBatch, new Rectangle(barX, barY, barW, barH), new Color(24, 33, 60, 255));
+            spriteBatch.Draw(px, new Rectangle(barX + 1, barY, barW - 2, 2), Color.Black * 0.28f);
 
-            // Фон полосы
-            Rectangle bgRect = new((int)barX, (int)barY, (int)SliderWidth, (int)barHeight);
-            spriteBatch.Draw(TextureAssets.MagicPixel.Value, bgRect, new Color(26, 35, 64, 255));
-
-            // Заполненная часть
             if (fillRatio > 0f)
             {
-                int fillWidth = (int)Math.Round(SliderWidth * fillRatio);
-                Rectangle fillRect = new((int)barX, (int)barY, fillWidth, (int)barHeight);
-                spriteBatch.Draw(TextureAssets.MagicPixel.Value, fillRect, new Color(90, 175, 255, 255));
+                int fillW = Math.Max(4, (int)Math.Round(barW * fillRatio));
+                Color fillBase = _isDraggingSlider ? Color.Lerp(chaosColor, Color.White, 0.18f) : chaosColor;
+
+                DrawRoundedRect(spriteBatch, new Rectangle(barX - 1, barY - 1, fillW + 2, barH + 2), fillBase * 0.26f);
+                DrawRoundedRect(spriteBatch, new Rectangle(barX, barY, fillW, barH), fillBase);
+                spriteBatch.Draw(px, new Rectangle(barX + 1, barY, Math.Max(0, fillW - 2), 2), Color.White * 0.35f);
+                spriteBatch.Draw(px, new Rectangle(barX + 1, barY + barH - 2, Math.Max(0, fillW - 2), 1), Color.Black * 0.25f);
             }
 
-            // 3. Ровный, аккуратный вертикальный бегунок строго по центру (как в настройках)
-            int knobCenterX = (int)Math.Round(barX + SliderWidth * fillRatio);
-            int knobCenterY = (int)Math.Round(barY + barHeight / 2f);
+            // 3. Скруглённый пиксельный бегунок в тот же цвет, что и полоса
+            int knobCX = (int)Math.Round(barX + barW * fillRatio);
+            int knobCY = barY + barH / 2;
 
-            // Тёмная рамка вокруг бегунка
-            Rectangle knobBorder = new(knobCenterX - 5, knobCenterY - 8, 10, 16);
-            spriteBatch.Draw(TextureAssets.MagicPixel.Value, knobBorder, new Color(10, 14, 28, 255));
+            Color knobBorder = new Color(12, 16, 32, 255);
+            Color knobFill = _isDraggingSlider
+                ? Color.Lerp(chaosColor, Color.White, 0.42f)
+                : Color.Lerp(chaosColor, Color.White, 0.22f);
+            Color glowColor = chaosColor;
 
-            // Сам бегунок (светлый, при перетаскивании — жёлтый)
-            Rectangle knobInner = new(knobCenterX - 4, knobCenterY - 7, 8, 14);
-            spriteBatch.Draw(TextureAssets.MagicPixel.Value, knobInner, _isDraggingSlider ? Color.Gold : Color.White);
+            DrawRoundedRect(spriteBatch, new Rectangle(knobCX - 4, knobCY - 5, 10, 14), Color.Black * 0.42f);
 
-            // 4. Поле ввода числа справа (скруглённое ванильное)
+            float glowAlpha = _isDraggingSlider ? 0.42f : 0.22f;
+            DrawRoundedRect(spriteBatch, new Rectangle(knobCX - 7, knobCY - 9, 14, 18), glowColor * (glowAlpha * 0.55f));
+            DrawRoundedRect(spriteBatch, new Rectangle(knobCX - 6, knobCY - 8, 12, 16), glowColor * glowAlpha);
+
+            DrawRoundedRect(spriteBatch, new Rectangle(knobCX - 5, knobCY - 7, 10, 14), knobBorder);
+            DrawRoundedRect(spriteBatch, new Rectangle(knobCX - 4, knobCY - 6, 8, 12), knobFill);
+
+            spriteBatch.Draw(px, new Rectangle(knobCX - 3, knobCY - 5, 6, 2), Color.White * 0.55f);
+            spriteBatch.Draw(px, new Rectangle(knobCX - 3, knobCY - 3, 2, 5), Color.White * 0.22f);
+            spriteBatch.Draw(px, new Rectangle(knobCX - 3, knobCY + 4, 6, 2), Color.Black * 0.28f);
+
+            // 4. Поле ввода числа справа
             Rectangle inputRect = new((int)(dims.X + LabelWidth + SliderWidth + 10), (int)(dims.Y + 1), (int)InputWidth, 24);
             Color boxBg = IsEditing ? new Color(60, 78, 130, 245) : new Color(26, 35, 65, 235);
             Utils.DrawInvBG(spriteBatch, inputRect, boxBg);
@@ -372,6 +499,30 @@ protected override void DrawSelf(SpriteBatch spriteBatch)
                 Vector2.Zero,
                 0.78f
             );
+        }
+
+        private static void DrawRoundedRect(SpriteBatch spriteBatch, Rectangle rect, Color color)
+        {
+            Texture2D px = TextureAssets.MagicPixel.Value;
+            spriteBatch.Draw(px, new Rectangle(rect.X, rect.Y + 1, rect.Width, rect.Height - 2), color);
+            spriteBatch.Draw(px, new Rectangle(rect.X + 1, rect.Y, rect.Width - 2, 1), color);
+            spriteBatch.Draw(px, new Rectangle(rect.X + 1, rect.Bottom - 1, rect.Width - 2, 1), color);
+        }
+
+        private static Color GetChaosColor(float value)
+        {
+            Color calmBlue = new(74, 156, 245);   // x0 - x1
+            Color warmYellow = new(245, 200, 70); // ~x25 - x50
+            Color dangerRed = new(245, 78, 86);   // x100+
+
+            if (value <= 1f)
+                return calmBlue;
+
+            if (value <= 50f)
+                return Color.Lerp(calmBlue, warmYellow, (value - 1f) / 49f);
+
+            float highT = Math.Clamp((value - 50f) / 50f, 0f, 1f);
+            return Color.Lerp(warmYellow, dangerRed, highT);
         }
     }
 }
