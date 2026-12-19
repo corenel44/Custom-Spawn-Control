@@ -1,0 +1,3 @@
+displayName = Custom Spawn Control
+author = corenel44
+version = 0.1

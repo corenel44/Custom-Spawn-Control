@@ -1,0 +1,26 @@
+[h1]Custom Spawn Control[/h1]
+A lightweight, clean, and multiplayer-friendly tModLoader mod that gives you full control over NPC [b]Spawn Rate[/b] and [b]Max Spawns[/b] directly from your inventory.
+
+[h2]Features[/h2]
+[list]
+[*] [b]In-Inventory UI:[/b] Adjust settings on the fly without digging into mod menus - clean vanilla-styled panel right under your inventory slots.
+[*] [b]Smooth Sliders (x0 - x100):[/b] Quickly tune both Spawn Rate and Max Spawns from complete peace ([b]x0[/b]) to pure chaos ([b]x100[/b]).
+[*] [b]Custom Number Input:[/b] Click the value box next to either slider to type any custom multiplier (up to safe engine limits) - perfect for farming or extreme challenge runs.
+[*] [b]Instant Reset Button:[/b] Return both multipliers to vanilla ([b]x1[/b]) with a single click.
+[*] [b]Multiplayer Support:[/b] Full network synchronization - changes are automatically synced across all connected players.
+[*] [b]Crash-Safe Limits:[/b] Built-in clamping prevents division-by-zero errors and caps active spawns at Terraria's safe engine limit.
+[/list]
+
+[h2]How to Use[/h2]
+[olist]
+[*] Open your inventory.
+[*] Drag the [b]Rate[/b] or [b]Max[/b] slider between [b]x0[/b] and [b]x100[/b].
+[*] Or click the value box on the right, type your custom number (e.g. [b]500[/b] or [b]0.5[/b]), and press [b]Enter[/b].
+[*] Click [b]Reset (x1)[/b] to restore default vanilla spawning.
+[/olist]
+
+[i]Great for farming rare drops, building in peace, or turning your world into an absolute nightmare.[/i]
+
+[i][url=https://github.com/corenel44/Custom-Spawn-Control]Github[/url][/i]
+
+[i]Check out my other mod: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857849388]Overpressure[/url][/i]

@@ -1,0 +1,7 @@
+Custom Spawn Control lets you tweak NPC Spawn Rate and Max Spawns directly from your inventory UI.
+
+- Sliders from x0 to x100 (vanilla-styled UI)
+- Clickable input box for custom multipliers (e.g. x500, x0.5)
+- One-click Reset (x1) button
+- Full multiplayer synchronization
+- Safe engine limits to prevent crashes
