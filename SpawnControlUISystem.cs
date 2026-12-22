@@ -71,6 +71,43 @@ namespace customspawn
         }
     }
 
+    internal static class PixelUIHelper
+    {
+        public static void DrawPixelPlaque(SpriteBatch spriteBatch, Rectangle rect, Color bgColor, Color borderColor, Color topHighlight)
+        {
+            Texture2D px = TextureAssets.MagicPixel.Value;
+            int x = rect.X;
+            int y = rect.Y;
+            int w = rect.Width;
+            int h = rect.Height;
+
+            if (w < 8 || h < 8) return;
+
+            // Внешняя рамка (скругление 2px: углы 2x2 срезаны)
+            spriteBatch.Draw(px, new Rectangle(x + 2, y, w - 4, 2), borderColor);
+            spriteBatch.Draw(px, new Rectangle(x + 2, y + h - 2, w - 4, 2), borderColor);
+            spriteBatch.Draw(px, new Rectangle(x, y + 2, 2, h - 4), borderColor);
+            spriteBatch.Draw(px, new Rectangle(x + w - 2, y + 2, 2, h - 4), borderColor);
+
+            // Внутренние пиксели скругления
+            spriteBatch.Draw(px, new Rectangle(x + 2, y + 2, 2, 2), borderColor);
+            spriteBatch.Draw(px, new Rectangle(x + w - 4, y + 2, 2, 2), borderColor);
+            spriteBatch.Draw(px, new Rectangle(x + 2, y + h - 4, 2, 2), borderColor);
+            spriteBatch.Draw(px, new Rectangle(x + w - 4, y + h - 4, 2, 2), borderColor);
+
+            // Основная заливка внутри рамки
+            spriteBatch.Draw(px, new Rectangle(x + 4, y + 2, w - 8, h - 4), bgColor);
+            spriteBatch.Draw(px, new Rectangle(x + 2, y + 4, 2, h - 8), bgColor);
+            spriteBatch.Draw(px, new Rectangle(x + w - 4, y + 4, 2, h - 8), bgColor);
+
+            // Верхний пиксельный блик
+            if (topHighlight.A > 0)
+            {
+                spriteBatch.Draw(px, new Rectangle(x + 4, y + 2, w - 8, 2), topHighlight);
+            }
+        }
+    }
+
     public class SpawnControlUIState : UIState
     {
         private UIPanel _panel;
@@ -92,8 +129,8 @@ namespace customspawn
         {
             _panel = new UIPanel();
             _panel.SetPadding(10);
-            _panel.Left.Set(20f, 0f);
-            _panel.Top.Set(270f, 0f);
+            _panel.Left.Set(600f, 0f);
+            _panel.Top.Set(20f, 0f);
             _panel.Width.Set(286f, 0f);
             _panel.Height.Set(ExpandedHeight, 0f);
             _panel.OverflowHidden = true;
@@ -106,7 +143,7 @@ namespace customspawn
             _headerTitle.Top.Set(1f, 0f);
             _panel.Append(_headerTitle);
 
-            // Кнопка сворачивания — чистый пиксельный шеврон
+            // Кнопка сворачивания — пиксельная скруглённая кнопка с шевроном
             _toggleButton = new UIElement();
             _toggleButton.Width.Set(22f, 0f);
             _toggleButton.Height.Set(22f, 0f);
@@ -238,17 +275,17 @@ namespace customspawn
         {
             base.Draw(spriteBatch);
 
-            // Рисуем кнопку сворачивания поверх _panel, чтобы её не перекрывало
+            // Кнопка сворачивания — пиксельная скруглённая плашка
             CalculatedStyle btnDims = _toggleButton.GetDimensions();
             bool hovered = _toggleButton.ContainsPoint(Main.MouseScreen);
             Texture2D px = TextureAssets.MagicPixel.Value;
 
-            Rectangle bg = new((int)btnDims.X + 1, (int)btnDims.Y + 1, 20, 20);
-            Color bgCol = hovered ? new Color(72, 95, 160, 210) : new Color(40, 52, 92, 160);
-            Color borderCol = hovered ? new Color(135, 198, 255, 220) : new Color(20, 26, 50, 200);
-            spriteBatch.Draw(px, new Rectangle(bg.X - 1, bg.Y, bg.Width + 2, bg.Height), borderCol);
-            spriteBatch.Draw(px, new Rectangle(bg.X, bg.Y - 1, bg.Width, bg.Height + 2), borderCol);
-            spriteBatch.Draw(px, bg, bgCol);
+            Rectangle btnRect = new((int)btnDims.X, (int)btnDims.Y, 22, 22);
+            Color bgCol = hovered ? new Color(72, 95, 160, 225) : new Color(40, 52, 92, 200);
+            Color borderCol = hovered ? new Color(135, 198, 255, 235) : new Color(18, 22, 42, 235);
+            Color highlightCol = hovered ? Color.White * 0.12f : Color.White * 0.06f;
+
+            PixelUIHelper.DrawPixelPlaque(spriteBatch, btnRect, bgCol, borderCol, highlightCol);
 
             // Пиксельный шеврон (вверх = открыто, вниз = свёрнуто)
             int cx = (int)(btnDims.X + btnDims.Width / 2f);
@@ -427,7 +464,6 @@ namespace customspawn
                 0.82f
             );
 
-            // Общий динамический цвет по уровню хаоса (x0-x1 -> x10-x50 -> x100+)
             Color chaosColor = GetChaosColor(currentValue);
 
             // 2. Скруглённая пиксельная полоса ползунка с тенью, свечением и бликом
@@ -453,7 +489,7 @@ namespace customspawn
                 spriteBatch.Draw(px, new Rectangle(barX + 1, barY + barH - 2, Math.Max(0, fillW - 2), 1), Color.Black * 0.25f);
             }
 
-            // 3. Скруглённый пиксельный бегунок в тот же цвет, что и полоса
+            // 3. Скруглённый пиксельный бегунок
             int knobCX = (int)Math.Round(barX + barW * fillRatio);
             int knobCY = barY + barH / 2;
 
